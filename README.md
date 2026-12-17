@@ -157,6 +157,23 @@ Client 半部是 [`client.js`](client.js)，通过 DSH 的模块加载器注册�
 - 插件不代替安全沙箱；命令和工具仍受 DSH 的权限、审批和沙箱策略约束。
 - 客户端模式保存在 `localStorage`，通过 `/lean` 命令同步到 Host；Host 状态是当前会话行为的依据。
 
+## 同类项目与差异
+
+GitHub 上已经有一些方向相近的 DSH 插件，说明“推理强度 + 上下文管理”不是空白；
+但它们的侧重点不同：
+
+| 项目 | 侧重点 | 与 Lean Loop 的关系 |
+|---|---|---|
+| [zmd12345/dsh-plugin-thinking-level](https://github.com/zmd12345/dsh-plugin-thinking-level) | 本地启发式判断推理档位，一键切换；**只提醒，不自动切**；会话过长时提醒 | 最接近。Lean Loop 默认自动选择档位，同时提供三档常驻开关 |
+| [NightFrost42/dsh-compaction-weave](https://github.com/NightFrost42/dsh-compaction-weave) | 更深入的上下文压缩、要求保留、历史回查、审计与基准 | 压缩做得更深；Lean Loop 只委托官方 compaction，不替代压缩引擎 |
+| [MimicHunterZ/dsh-agent-compact](https://github.com/MimicHunterZ/dsh-agent-compact) | 让 agent 自己选择一段历史做 midpoint/span checkpoint 压缩 | 更偏手动/agent 驱动的局部压缩；Lean Loop 关注自动触发和压缩后的推理恢复 |
+| [ParsonByte/dsh-damping](https://github.com/ParsonByte/dsh-damping) | 大型 UI / 上下文工作台：模型与推理控制、自动压缩、用量面板等 | 功能范围更广；Lean Loop 刻意保持小而专注 |
+| [123caiji/dsh-memory-toolkit](https://github.com/123caiji/dsh-memory-toolkit) | 五层省 token 编排、记忆、路由、审计 | 偏 token 治理平台；Lean Loop 是一个轻量执行策略 |
+| Claude Code 生态的 `effortless`、`effort-router` 等 | 按 prompt / step 自动选 reasoning effort | 目标相似，但平台不同；Lean Loop 使用 DSH 原生事件、模型选择与 compaction 服务 |
+
+Lean Loop 的组合定位是：**三档可见开关 + 任务感知的自动推理档位 + 提前压缩 + 压缩后一次恢复指令 + 短循环执行 Skill**。
+它不是唯一的“省思考”方案，也不是最深入的压缩引擎。
+
 ## 测试
 
 ```text

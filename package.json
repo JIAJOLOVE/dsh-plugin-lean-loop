@@ -1,14 +1,19 @@
 {
   "name": "dsh-plugin-lean-loop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "description": "Lean Loop: break the big-thinking -> context bloat -> compaction loop in DSH. Task-aware reasoning effort, early automatic compaction, post-compaction resume guard, and a concise execution-first skill.",
   "type": "module",
   "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client.js"
+  },
   "files": [
     "lib",
     "src",
     "test",
+    "client.js",
     "cordis.patch.yml",
     "README.md",
     "LICENSE"
@@ -16,6 +21,14 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
     }
   },
   "scripts": {

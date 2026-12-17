@@ -5,6 +5,7 @@
 
 export const DEFAULTS = Object.freeze({
   enabled: true,
+  defaultMode: 'auto',
   simpleMaxChars: 180,
   compactAt: 0.62,
   compactCooldownMs: 120000,
@@ -17,6 +18,23 @@ export const DEFAULTS = Object.freeze({
     'step by step',
   ],
 })
+
+export const MODE_LABELS = Object.freeze({
+  lean: '省思',
+  auto: '自动',
+  think: '大思考',
+})
+
+export function normalizeMode(value) {
+  const v = String(value ?? '').trim().toLowerCase()
+  if (['lean', '省思', '省思模式', 'off'].includes(v)) return v === 'off' ? 'auto' : 'lean'
+  if (['think', '大思考', '思考', '大思考模式', 'high'].includes(v)) return 'think'
+  return 'auto'
+}
+
+export function modeLabel(value) {
+  return MODE_LABELS[normalizeMode(value)] ?? MODE_LABELS.auto
+}
 
 export function mergeConfig(input) {
   const src = input && typeof input === 'object' ? input : {}
@@ -88,9 +106,13 @@ function pickEffort(efforts, preferredIds) {
  * Choose a concrete reasoning effort from the model's advertised levels.
  * Returns undefined when the model exposes no reasoning levels.
  */
-export function chooseEffort(efforts, text, pressure, config = DEFAULTS) {
+export function chooseEffort(efforts, text, pressure, config = DEFAULTS, mode = 'auto') {
   const sorted = sortedEfforts(efforts)
   if (sorted.length === 0) return undefined
+  if (mode === 'lean') return sorted[0].id
+  if (mode === 'think') {
+    return pickEffort(sorted, ['high', 'max', 'xhigh']) ?? sorted[sorted.length - 1].id
+  }
   if (isDeepRequest(text, config)) {
     return pickEffort(sorted, ['high', 'max', 'xhigh']) ?? sorted[sorted.length - 1].id
   }
@@ -130,11 +152,11 @@ export function renderDirective(state = {}) {
   return lines.join('\n')
 }
 
-export function renderStatus({ enabled, selection, efforts, pressure, needsResume }) {
+export function renderStatus({ enabled, mode, selection, efforts, pressure, needsResume }) {
   const effort = selection?.reasoningEffort ?? 'auto'
   const levels = sortedEfforts(efforts).map((e) => e.id).join(', ') || '未声明'
   return [
-    `Lean Loop：${enabled ? '开启' : '关闭'}`,
+    `Lean Loop：${enabled ? '开启' : '关闭'}（模式：${modeLabel(mode)}）`,
     `模型：${selection?.provider ?? '?'}/${selection?.model ?? '?'}`,
     `当前推理：${effort}（可用：${levels}）`,
     `上下文压力：${Number.isFinite(pressure) ? Math.round(pressure * 100) + '%' : '未知'}`,

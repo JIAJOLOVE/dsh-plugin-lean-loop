@@ -18,6 +18,10 @@ DSH 插件：`Lean Loop`，用来打断这个坏循环：
 - 上下文压力超过配置阈值时，在 agent 空闲边界自动调用 DSH 的压缩服务。
 - 压缩结束后，在下一步系统提示中加入一次恢复指令：从摘要继续，不重新展开旧推理。
 - `/lean on|off|status|compact` 命令。
+- composer 左侧的可见三档开关：**省思 / 自动 / 大思考**。
+  - 省思：始终最低推理档，适合直接命令和简单执行。
+  - 自动：简单任务降档，复杂任务按需要选择。
+  - 大思考：保留高推理档，只在你主动选择时使用。
 - `lean_status` 只读工具，查看当前模式、推理强度、可用等级和上下文压力。
 - `lean-execution` Skill：类似 Claude Code 的短循环协议（观察 → 执行 → 验证 → 回答）。
 
@@ -36,7 +40,9 @@ plugin_manager action=install_bundle target=D:\DSH-plugins\dsh-plugin-lean-loop
 ```text
 /lean
 /lean status
-/lean on
+/lean auto
+/lean lean
+/lean think
 /lean off
 /lean compact
 ```
